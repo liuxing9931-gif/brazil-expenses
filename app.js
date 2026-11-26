@@ -7,6 +7,8 @@ const parts = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', 
 const number = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const encoder = new TextEncoder();
 const editor = $('editor');
+const photoViewer = $('photo-viewer');
+let photoIndex = 0;
 let database, channel, editing, files = [], records = [], previews = [];
 let lastDate = '';
 let loading = 0;
@@ -194,24 +196,60 @@ function releasePreviews() {
   previews.forEach(url => URL.revokeObjectURL(url));
   previews = [];
 }
+function showPhoto(index) {
+  const file = files[index];
+  if (!file) return;
+  photoIndex = index;
+  const image = $('photo-image');
+  $('photo-title').textContent = '凭据 ' + (index + 1) + ' / ' + files.length;
+  $('photo-name').textContent = file.name;
+  $('photo-error').hidden = true;
+  image.hidden = false;
+  image.alt = file.name;
+  image.src = previews[index];
+  $('photo-prev').disabled = index === 0;
+  $('photo-next').disabled = index === files.length - 1;
+  if (!photoViewer.open) photoViewer.showModal();
+}
+
 function drawFiles() {
   releasePreviews();
+  $('file-count').textContent = files.length + ' 张';
+  $('camera').textContent = files.length ? '再拍一张' : '拍照添加';
   $('files').replaceChildren(...files.map((file, index) => {
     const row = node('div', undefined, 'file-row');
     const url = URL.createObjectURL(file.blob);
     previews.push(url);
+    const thumbnail = node('button', undefined, 'thumbnail');
+    thumbnail.type = 'button';
+    thumbnail.setAttribute('aria-label', '查看 ' + file.name);
+    thumbnail.onclick = () => showPhoto(index);
     const photo = node('img');
     photo.src = url;
     photo.alt = '';
-    photo.onerror = () => { photo.hidden = true; };
-    const link = node('span', file.name);
-    const downloadLink = node('a', '下载', 'receipt');
-    downloadLink.href = url;
-    downloadLink.download = file.name;
-    const discard = node('button', '移除');
-    discard.type = 'button';
-    discard.onclick = () => { files.splice(index, 1); drawFiles(); };
-    row.append(photo, link, downloadLink, discard);
+    photo.onerror = () => { thumbnail.textContent = '图片'; };
+    thumbnail.append(photo);
+
+    const info = node('div', undefined, 'file-info');
+    info.append(node('span', file.name));
+    const actions = node('div', undefined, 'file-actions');
+    for (const [label, action] of [
+      ['查看', () => showPhoto(index)],
+      ['下载', () => download(file.blob, file.name)],
+      ['移除', () => {
+        files.splice(index, 1);
+        drawFiles();
+        $('camera').focus();
+      }]
+    ]) {
+      const button = node('button', label);
+      button.type = 'button';
+      button.setAttribute('aria-label', label + ' ' + file.name);
+      button.onclick = action;
+      actions.append(button);
+    }
+    info.append(actions);
+    row.append(thumbnail, info);
     return row;
   }));
 }
@@ -411,6 +449,18 @@ async function start() {
   $('add').onclick = () => openEditor();
   $('close').onclick = () => editor.close();
   editor.addEventListener('close', releasePreviews);
+  $('photo-close').onclick = () => photoViewer.close();
+  $('photo-prev').onclick = () => showPhoto(photoIndex - 1);
+  $('photo-next').onclick = () => showPhoto(photoIndex + 1);
+  $('photo-download').onclick = () => {
+    const file = files[photoIndex];
+    if (file) download(file.blob, file.name);
+  };
+  $('photo-image').onerror = () => {
+    $('photo-image').hidden = true;
+    $('photo-error').hidden = false;
+  };
+  photoViewer.addEventListener('close', () => $('photo-image').removeAttribute('src'));
   $('chart-currency').onchange = drawStats;
   for (const choice of ['upload', 'camera']) {
     const input = $(choice + '-input');
@@ -441,6 +491,7 @@ async function start() {
   }
 }
 start().catch(report);
+
 
 
 

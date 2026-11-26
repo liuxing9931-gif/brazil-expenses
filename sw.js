@@ -1,6 +1,6 @@
 'use strict';
 
-const version = 'brazil-expenses-v2';
+const version = 'brazil-expenses-v3';
 const assets = ['./', './index.html', './app.js', './dashboard.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -17,4 +17,5 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(version).then(cache =>
     cache.match(event.request, { ignoreSearch: true }).then(response => response || fetch(event.request))));
 });
+
 

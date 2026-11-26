@@ -35,3 +35,17 @@ header button.primary {background: #c7edaa; border-color: #c7edaa; color: #17362
   .overview {grid-template-columns: 1fr; gap: 0}
   .insight {padding: 14px}
 }
+.attachments {display: grid; gap: 8px}
+.attachments p {font-size: .875rem}
+.file-row {justify-content: start; align-items: stretch; padding: 8px; border: 1px solid var(--line); border-radius: 10px}
+.thumbnail {width: 66px; min-height: 66px; flex: 0 0 66px; padding: 0; overflow: hidden; background: var(--paper)}
+.file-row .thumbnail img {display: block; width: 100%; height: 66px; border-radius: 8px}
+.file-info {min-width: 0; display: grid; align-content: center; gap: 4px}
+.file-info>span {font-size: .875rem}
+.file-actions {display: flex; flex-wrap: wrap; gap: 4px}
+.file-actions button {padding-inline: 8px; font-size: .875rem}
+#photo-viewer {width: min(740px, calc(100% - 20px))}
+#photo-name {margin: 8px 0; overflow-wrap: anywhere}
+.photo-area {margin-bottom: 12px; background: var(--paper); border-radius: 8px; overflow: auto}
+#photo-image {width: 100%; max-height: 62dvh; object-fit: contain; vertical-align: middle}
+#photo-error {padding: 15px}

@@ -64,7 +64,11 @@
 <label>支付方式<select id="payment"></select></label>
 <label class="wide">支出明细<textarea required maxlength="500" id="description" rows="2" placeholder="例如：午饭、超市购物、打车"></textarea></label>
 </div>
-<div class="row"><button type="button" id="upload">上传凭据</button><button type="button" id="camera">拍照</button></div>
+<section class="attachments" aria-labelledby="receipts-label">
+<div class="row between"><h3 id="receipts-label">支付凭据</h3><span id="file-count" class="muted" role="status"></span></div>
+<div class="row"><button type="button" id="camera">拍照添加</button><button type="button" id="upload">从相册选图</button></div>
+<p class="muted">可重复拍照，也可一次选多张小票、发票或付款截图。</p>
+</section>
 <input hidden id="upload-input" type="file" accept="image/*,.heic,.heif" multiple>
 <input hidden id="camera-input" type="file" accept="image/*" capture="environment">
 <div id="files"></div>
@@ -72,8 +76,18 @@
 <div class="row between"><button type="submit" class="primary" id="save">保存记录</button><button type="button" id="remove" hidden>删除记录</button></div>
 </form>
 </dialog>
+<dialog id="photo-viewer" aria-labelledby="photo-title">
+<div class="row between"><h2 id="photo-title">凭据预览</h2><button type="button" id="photo-close" autofocus>关闭</button></div>
+<p id="photo-name"></p>
+<div class="photo-area"><img id="photo-image" alt=""><p id="photo-error" hidden>当前浏览器无法预览这张图片，可下载原图查看。</p></div>
+<div class="row between">
+<div class="row"><button type="button" id="photo-prev">上一张</button><button type="button" id="photo-next">下一张</button></div>
+<button type="button" class="primary" id="photo-download">下载原图</button>
+</div>
+</dialog>
 </body>
 </html>
+
 
 
 
