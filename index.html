@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123e35">
+<title>巴西报销账本</title>
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{color-scheme:light;--ink:#15332e;--muted:#506660;--line:#d8e4de;--green:#15644f;--paper:#f3f6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea{touch-action:manipulation}button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:white;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button.primary{background:var(--green);color:white;border-color:var(--green)}header{background:#123e35;color:white}header>div,main{width:min(100% - 32px,960px);margin:auto}header>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,5vw,30px)}h2{font-size:19px}h3{font-size:15px}main{padding:20px 0 55px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.between{justify-content:space-between}.muted,small{color:var(--muted)}.day{margin-top:16px}.day h3{padding:6px 0;border-bottom:1px solid var(--line)}.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.entry span,.entry a{overflow-wrap:anywhere}.entry .actions{grid-column:1/-1}.entry strong{white-space:nowrap}.empty{padding:20px 0;color:var(--muted)}details summary{cursor:pointer;font-weight:600;padding:4px 0}details section{margin-top:12px}label{display:grid;gap:4px}input:not([type=file]),select,textarea{width:100%;min-width:0;background:white;border:1px solid #aebfb6;border-radius:8px;padding:8px;min-height:44px}textarea{resize:vertical}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}dialog{width:min(510px,calc(100% - 20px));max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--ink)}dialog::backdrop{background:#0a211cc0}form{display:grid;gap:12px}a{color:var(--green)}#status{margin-bottom:10px;white-space:pre-wrap}#files{display:grid;gap:6px}.file-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.file-row span{overflow-wrap:anywhere}.file-row img{width:45px;height:45px;border-radius:5px;object-fit:cover}.receipt{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}@media(max-width:540px){header>div,main{width:calc(100% - 22px)}.card{padding:13px}}
+</style>
+<link rel="stylesheet" href="./dashboard.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header><div><h1>巴西报销账本</h1><button id="add" class="primary">＋ 记一笔</button></div></header>
+<main>
+<p id="status" role="status"></p>
+<section class="dashboard" aria-labelledby="statistics">
+  <div class="dashboard-heading">
+    <div><h2 id="statistics">支出总览</h2><p class="muted">圣保罗时间 · 按币种统计</p></div>
+    <label class="currency-control">统计币种<select id="chart-currency"></select></label>
+  </div>
+  <div class="overview">
+    <article class="card insight week-card" aria-labelledby="week-heading">
+      <h3 id="week-heading">本周支出</h3>
+      <div class="headline" id="week-total"></div>
+      <p class="chart-range" id="week-range"></p>
+      <div id="week-chart"></div>
+      <p class="chart-caption">每日支出</p>
+    </article>
+    <article class="card insight month-card" aria-labelledby="month-heading">
+      <h3 id="month-heading">本月支出</h3>
+      <div class="headline" id="month-total"></div>
+      <p class="chart-range" id="month-range"></p>
+      <div id="month-chart"></div>
+      <p class="chart-caption">按周汇总 · 每周从周一开始</p>
+    </article>
+  </div>
+</section>
+<section class="card" aria-labelledby="history">
+<div class="row between"><h2 id="history">历史记录</h2><span class="muted" id="count"></span></div>
+<div id="entries"></div>
+</section>
+<details class="card"><summary>导出报销与备份</summary>
+<section>
+<div class="fields"><label>开始日期<input type="date" id="from"></label><label>结束日期（含当天）<input type="date" id="to"></label></div>
+<div class="row" style="margin-top:10px"><button class="primary" id="export">下载报销 ZIP</button></div>
+<p class="muted">压缩包内有报销明细和原始凭据，凭据按日期归档。</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<div class="row"><button id="backup">备份整个账本</button><button id="restore">从备份导入</button><input hidden type="file" id="backup-input" accept=".json,application/json"></div>
+<p class="muted">数据保存在当前浏览器。换手机或到电脑上查看时，下载整账备份并在另一台设备导入。</p>
+</section></details>
+</main>
+<dialog id="editor">
+<form id="entry-form">
+<div class="row between"><h2 id="editor-title">记一笔</h2><button type="button" id="close">关闭</button></div>
+<div class="fields">
+<label>日期<input required id="date" type="date"></label>
+<label>金额<input required id="amount" inputmode="decimal" placeholder="0.00" maxlength="16"></label>
+<label>币种<select id="currency"></select></label>
+<label>支付方式<select id="payment"></select></label>
+<label class="wide">支出明细<textarea required maxlength="500" id="description" rows="2" placeholder="例如：午饭、超市购物、打车"></textarea></label>
+</div>
+<div class="row"><button type="button" id="upload">上传凭据</button><button type="button" id="camera">拍照</button></div>
+<input hidden id="upload-input" type="file" accept="image/*,.heic,.heif" multiple>
+<input hidden id="camera-input" type="file" accept="image/*" capture="environment">
+<div id="files"></div>
+<p id="form-status" role="status"></p>
+<div class="row between"><button type="submit" class="primary" id="save">保存记录</button><button type="button" id="remove" hidden>删除记录</button></div>
+</form>
+</dialog>
+</body>
+</html>
+
+
+

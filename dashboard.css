@@ -1,0 +1,37 @@
+:root {
+  --ink: #142d26;
+  --paper: #eef3ee;
+  --muted: #52665e;
+  --line: #d5e1d8;
+}
+body {font-size: 1rem}
+header {background: #102c25}
+header>div {min-height: 88px}
+header button.primary {background: #c7edaa; border-color: #c7edaa; color: #173627; font-weight: 700}
+.dashboard-heading {display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 0 12px}
+.dashboard-heading h2 {font-size: clamp(1.35rem, 4vw, 1.85rem); line-height: 1.2}
+.dashboard-heading p {font-size: .875rem; margin-top: 5px}
+.currency-control {font-size: .875rem; font-weight: 650; min-width: 105px}
+.currency-control select {font-size: .9375rem; background: #fff}
+.overview {display: grid; grid-template-columns: 1fr 1fr; gap: 14px}
+.insight {--bar: #268563; padding: 18px; box-shadow: 0 3px 12px #243e2d0a}
+.month-card {--bar: #376aa6}
+.insight h3 {font-size: 1rem; font-weight: 700}
+.headline {font-weight: 750; font-size: clamp(1.7rem, 5vw, 2.45rem); line-height: 1.2; letter-spacing: -.045em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; margin: 4px 0}
+.headline small {font-size: .875rem; font-weight: 700; letter-spacing: 0; margin-right: 7px}
+.chart-range, .chart-caption {font-size: .875rem; color: var(--muted)}
+.chart-caption {margin-top: 7px}
+.plot {display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); list-style: none; padding: 0; margin: 14px 0 0; position: relative}
+.plot::before {content: ""; position: absolute; inset: 0 0 auto; height: 88px; background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 22px); pointer-events: none}
+.plot li {min-width: 0; position: relative}
+.plot button {width: 100%; padding: 0 2px; border: 0; border-radius: 5px; background: transparent; display: grid; grid-template-rows: 88px auto; align-items: end; justify-items: center; font-size: .875rem; color: var(--muted)}
+.plot button:hover, .plot button:focus-visible, .plot button[aria-pressed="true"] {background: #eaf2ee}
+.plot .column {height: var(--height); width: min(50%, 30px); background: var(--bar); border-radius: 5px 5px 0 0}
+.plot .column.zero {height: 2px; background: #aabcb2}
+.plot .tick {padding-top: 5px; font-variant-numeric: tabular-nums}
+.plot-detail {min-height: 1.55em; margin-top: 7px; color: var(--ink); font-size: .875rem; font-variant-numeric: tabular-nums}
+.plot-detail:empty {display: none}
+@media (max-width: 650px) {
+  .overview {grid-template-columns: 1fr; gap: 0}
+  .insight {padding: 14px}
+}
